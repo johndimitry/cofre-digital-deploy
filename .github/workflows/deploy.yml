@@ -1,0 +1,42 @@
+name: Cofre Digital Deploy
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+
+jobs:
+
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Docker
+        run: docker build -f docker/Dockerfile -t cofre-digital .
+
+  security-check:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verificando secrets
+        run: |
+
+          echo "Verificando vazamentos..."
+
+          if grep -r "password.*=" app/ --exclude-dir=.git; then
+            echo "Senha encontrada!"
+            exit 1
+          fi
+
+          echo "Tudo seguro!"
